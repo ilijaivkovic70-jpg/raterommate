@@ -70,6 +70,8 @@ export const profileSchema = z.object({
     emptyToNull,
     z.string().trim().max(300, "Opis može imati najviše 300 znakova.").nullable()
   ),
+  // Rang lista (korak 2.4): checkbox šalje "on" kad je čekiran, ništa kad nije.
+  show_in_leaderboard: z.preprocess((v) => v === "on", z.boolean()),
 });
 
 // Pretraga studenata (korak 1.2). Nevažeći parametri se tretiraju kao prazna pretraga.

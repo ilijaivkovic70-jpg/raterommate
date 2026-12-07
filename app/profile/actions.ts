@@ -31,6 +31,7 @@ export async function updateProfile(
     dorm_id: formData.get("dorm_id"),
     room_number: formData.get("room_number"),
     bio: formData.get("bio"),
+    show_in_leaderboard: formData.get("show_in_leaderboard"),
   });
   if (!parsed.success) {
     return { error: parsed.error.issues[0].message };

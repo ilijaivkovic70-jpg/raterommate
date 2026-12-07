@@ -7,6 +7,7 @@ import { StarRating } from "@/components/ui/StarRating";
 import { RatingRadar } from "@/components/RatingRadar";
 import { RATING_CATEGORIES, type RatingCategoryKey } from "@/lib/rating-categories";
 import { formatAgo } from "@/lib/time";
+import { getLevel } from "@/lib/levels";
 import { createClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/lib/validation";
 import { ReportButton } from "./report-button";
@@ -18,8 +19,11 @@ type Profile = {
   room_number: string | null;
   room_updated_at: string | null;
   bio: string | null;
+  points: number;
   dorms: { naziv: string; grad: string } | null;
 };
+
+type Badge = { naziv: string; opis: string };
 
 // Kratke oznake da stanu oko dijagrama.
 const SHORT_LABELS: Record<RatingCategoryKey, string> = {
@@ -56,11 +60,21 @@ async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, display_name, fakultet, room_number, room_updated_at, bio, dorms(naziv, grad)")
+    .select(
+      "id, display_name, fakultet, room_number, room_updated_at, bio, points, dorms(naziv, grad)"
+    )
     .eq("id", id)
     .maybeSingle<Profile>();
   // Nepopunjen profil se ne prikazuje (isto kao u pretrazi).
   if (!profile || !profile.display_name) notFound();
+
+  // Bedževi su javni (kao i same ocene); dodeljuje ih isključivo baza (013_badges.sql).
+  const { data: userBadges } = await supabase
+    .from("user_badges")
+    .select("badges(naziv, opis)")
+    .eq("user_id", id)
+    .returns<{ badges: Badge | null }[]>();
+  const badges = (userBadges ?? []).map((b) => b.badges).filter((b): b is Badge => b !== null);
 
   // Prosek računa baza (pogled), ne browser.
   const { data: stats } = await supabase
@@ -114,6 +128,22 @@ async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
           <p className="text-muted-foreground">{profile.fakultet}</p>
         )}
         {profile.bio && <p className="mt-2">{profile.bio}</p>}
+        <p className="text-sm text-muted-foreground">
+          Nivo {getLevel(profile.points)} · {profile.points} poena
+        </p>
+        {badges.length > 0 && (
+          <ul className="flex flex-wrap gap-2" aria-label="Bedževi">
+            {badges.map((b) => (
+              <li
+                key={b.naziv}
+                title={b.opis}
+                className="animate-badge-in rounded-pill bg-accent px-3 py-1 text-sm font-medium text-accent-foreground"
+              >
+                🏅 {b.naziv}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <Card>

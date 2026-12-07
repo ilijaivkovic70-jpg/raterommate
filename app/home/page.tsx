@@ -3,7 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ConsentGate } from "@/components/ConsentGate";
+import { InviteButton } from "@/components/InviteButton";
 import { RoomReminder } from "@/components/RoomReminder";
+import { getLevel } from "@/lib/levels";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../login/actions";
 
@@ -26,10 +28,11 @@ async function Welcome() {
       <p className="text-muted-foreground">
         Prijavljen/a si. Ovo je zaštićena stranica.
       </p>
-      <p className="font-medium text-accent-foreground" aria-label="Tvoji poeni">
-        ⭐ {profile?.points ?? 0} poena
+      <p className="font-medium text-accent-foreground" aria-label="Tvoji poeni i nivo">
+        ⭐ {profile?.points ?? 0} poena · Nivo {getLevel(profile?.points ?? 0)}
       </p>
       <RoomReminder />
+      <InviteButton />
       <Link
         href="/profile/edit"
         className="text-primary underline underline-offset-4"
@@ -41,6 +44,12 @@ async function Welcome() {
         className="text-primary underline underline-offset-4"
       >
         Pretraga studenata
+      </Link>
+      <Link
+        href="/leaderboard"
+        className="text-primary underline underline-offset-4"
+      >
+        Rang lista
       </Link>
       <Link
         href="/settings"

@@ -16,6 +16,7 @@
   --radius-pill: 999px;
   --animate-star-pop: star-pop 150ms ease-out;
   --animate-fade-in: fade-in 150ms ease-out;
+  --animate-badge-in: badge-in 400ms ease-out;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -146,6 +147,11 @@
 @keyframes fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+@keyframes badge-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -13,6 +13,7 @@ export type ProfileValues = {
   dorm_id: number | null;
   room_number: string | null;
   bio: string | null;
+  show_in_leaderboard: boolean;
 };
 
 const fieldClass =
@@ -109,6 +110,19 @@ export function ProfileForm({
           rows={3}
           className={fieldClass}
         />
+      </div>
+
+      <div className="flex items-center gap-2">
+        <input
+          id="show_in_leaderboard"
+          name="show_in_leaderboard"
+          type="checkbox"
+          defaultChecked={profile.show_in_leaderboard}
+          className="h-5 w-5 rounded border-input"
+        />
+        <label htmlFor="show_in_leaderboard" className="text-sm font-medium">
+          Prikaži me na rang listi
+        </label>
       </div>
 
       {state.error && (

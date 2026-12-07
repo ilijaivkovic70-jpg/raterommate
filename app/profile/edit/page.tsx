@@ -21,7 +21,7 @@ async function EditProfile() {
   const [{ data: profile }, { data: dorms }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("display_name, fakultet, dorm_id, room_number, bio")
+      .select("display_name, fakultet, dorm_id, room_number, bio, show_in_leaderboard")
       .eq("id", user.id)
       .single(),
     supabase.from("dorms").select("id, naziv, grad").order("naziv"),
