@@ -4,7 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StarRating } from "@/components/ui/StarRating";
-import { RATING_CATEGORIES } from "@/lib/rating-categories";
+import { RatingRadar } from "@/components/RatingRadar";
+import { RATING_CATEGORIES, type RatingCategoryKey } from "@/lib/rating-categories";
 import { createClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/lib/validation";
 import { ReportButton } from "./report-button";
@@ -16,6 +17,16 @@ type Profile = {
   room_number: string | null;
   bio: string | null;
   dorms: { naziv: string; grad: string } | null;
+};
+
+// Kratke oznake da stanu oko dijagrama.
+const SHORT_LABELS: Record<RatingCategoryKey, string> = {
+  cistoca: "Čistoća",
+  higijena: "Higijena",
+  komunikacija: "Komunikacija",
+  tisina: "Tišina",
+  postovanje: "Poštovanje",
+  gosti: "Gosti",
 };
 
 type PublicRating = {
@@ -113,6 +124,12 @@ async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
                 Na osnovu {count} {count === 1 ? "ocene" : "ocena"} · prosek{" "}
                 {stats.avg_overall}
               </p>
+              <RatingRadar
+                data={RATING_CATEGORIES.map((c) => ({
+                  label: SHORT_LABELS[c.key],
+                  value: Number(stats[`avg_${c.key}`] ?? 0),
+                }))}
+              />
               <ul className="flex flex-col gap-2">
                 {RATING_CATEGORIES.map((c) => {
                   const avg = stats[`avg_${c.key}`];
