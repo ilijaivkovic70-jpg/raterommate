@@ -48,3 +48,17 @@ export async function updateProfile(
   revalidatePath("/profile/edit");
   return { ok: true };
 }
+
+// "Da, isto je": datum osvežava baza (confirm_room), ne browser.
+export async function confirmRoom(): Promise<void> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+  if (!rateLimit(`confirm-room:${user.id}`, 10, 60 * 60 * 1000).ok) return;
+
+  await supabase.rpc("confirm_room");
+  revalidatePath("/home");
+  revalidatePath("/u/[id]", "page");
+}

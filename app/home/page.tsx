@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { RoomReminder } from "@/components/RoomReminder";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../login/actions";
 
@@ -18,6 +19,7 @@ async function Welcome() {
       <p className="text-muted-foreground">
         Prijavljen/a si. Ovo je zaštićena stranica.
       </p>
+      <RoomReminder />
       <Link
         href="/profile/edit"
         className="text-primary underline underline-offset-4"

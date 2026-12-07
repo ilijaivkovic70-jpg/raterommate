@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StarRating } from "@/components/ui/StarRating";
 import { RatingRadar } from "@/components/RatingRadar";
 import { RATING_CATEGORIES, type RatingCategoryKey } from "@/lib/rating-categories";
+import { formatAgo } from "@/lib/time";
 import { createClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/lib/validation";
 import { ReportButton } from "./report-button";
@@ -15,6 +16,7 @@ type Profile = {
   display_name: string | null;
   fakultet: string | null;
   room_number: string | null;
+  room_updated_at: string | null;
   bio: string | null;
   dorms: { naziv: string; grad: string } | null;
 };
@@ -54,7 +56,7 @@ async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, display_name, fakultet, room_number, bio, dorms(naziv, grad)")
+    .select("id, display_name, fakultet, room_number, room_updated_at, bio, dorms(naziv, grad)")
     .eq("id", id)
     .maybeSingle<Profile>();
   // Nepopunjen profil se ne prikazuje (isto kao u pretrazi).
@@ -104,6 +106,9 @@ async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
             ? `${profile.dorms.naziv}, ${profile.dorms.grad}`
             : "Dom nije unet"}
           {profile.room_number ? ` · soba ${profile.room_number}` : ""}
+          {profile.room_number && profile.room_updated_at
+            ? ` · ažurirano ${formatAgo(profile.room_updated_at)}`
+            : ""}
         </p>
         {profile.fakultet && (
           <p className="text-muted-foreground">{profile.fakultet}</p>
