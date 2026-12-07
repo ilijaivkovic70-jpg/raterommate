@@ -10,6 +10,7 @@ import { RateForm } from "./rate-form";
 type ExistingRating = {
   scores: Partial<Record<RatingCategoryKey, number>>;
   comment: string | null;
+  is_anonymous: boolean;
 };
 
 async function RateContent({ params }: { params: Promise<{ id: string }> }) {
@@ -33,7 +34,7 @@ async function RateContent({ params }: { params: Promise<{ id: string }> }) {
   // Ako si već ocenio/la ovu osobu, forma se popunjava tvojom ocenom (izmena).
   const { data: existing } = await supabase
     .from("ratings")
-    .select("scores, comment")
+    .select("scores, comment, is_anonymous")
     .eq("rater_id", user.id)
     .eq("ratee_id", id)
     .maybeSingle<ExistingRating>();
@@ -56,6 +57,7 @@ async function RateContent({ params }: { params: Promise<{ id: string }> }) {
           rateeId={id}
           initialScores={initialScores}
           initialComment={existing?.comment ?? ""}
+          initialAnonymous={existing?.is_anonymous ?? true}
           isEdit={!!existing}
         />
       </CardContent>

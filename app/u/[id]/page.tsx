@@ -17,6 +17,14 @@ type Profile = {
   dorms: { naziv: string; grad: string } | null;
 };
 
+type PublicRating = {
+  id: number;
+  rater_id: string | null;
+  rater_name: string | null;
+  comment: string | null;
+  created_at: string;
+};
+
 type Stats = {
   rating_count: number;
   avg_overall: number | null;
@@ -57,6 +65,16 @@ async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
     .eq("ratee_id", id)
     .maybeSingle();
   const count = stats?.rating_count ?? 0;
+
+  // Tuđe ocene se čitaju samo kroz pogled; kod anonimnih je rater_name prazan.
+  const { data: entries } = await supabase
+    .from("ratings_public")
+    .select("id, rater_id, rater_name, comment, created_at")
+    .eq("ratee_id", id)
+    .not("comment", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(20)
+    .returns<PublicRating[]>();
 
   return (
     <>
@@ -113,6 +131,34 @@ async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
           )}
         </CardContent>
       </Card>
+
+      {entries && entries.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Komentari</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="flex flex-col gap-3">
+              {entries.map((e) => (
+                <li key={e.id} className="flex flex-col gap-0.5">
+                  <span className="text-sm text-muted-foreground">
+                    {e.rater_id && e.rater_name ? (
+                      <Link href={`/u/${e.rater_id}`} className="underline">
+                        {e.rater_name}
+                      </Link>
+                    ) : (
+                      "Anonimni student"
+                    )}
+                    {" · "}
+                    {new Date(e.created_at).toLocaleDateString("sr-Latn-RS")}
+                  </span>
+                  <p>{e.comment}</p>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
 
       {isMe ? (
         <Link

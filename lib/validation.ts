@@ -94,4 +94,6 @@ export const submitRatingSchema = z.object({
     gosti: z.coerce.number().pipe(ratingValueSchema),
   }),
   comment: z.preprocess(emptyToNull, commentSchema.nullable()),
+  // Samo tačno "false" znači javno; sve ostalo (i izostanak) je anonimno.
+  is_anonymous: z.preprocess((v) => v !== "false", z.boolean()),
 });

@@ -26,6 +26,7 @@ export async function submitRating(
     ratee_id: formData.get("ratee_id"),
     scores,
     comment: formData.get("comment"),
+    is_anonymous: formData.get("is_anonymous"),
   });
   if (!parsed.success) {
     const missing = parsed.error.issues.some((i) => i.path[0] === "scores");
@@ -35,7 +36,7 @@ export async function submitRating(
         : parsed.error.issues[0].message,
     };
   }
-  const { ratee_id, scores: checked, comment } = parsed.data;
+  const { ratee_id, scores: checked, comment, is_anonymous } = parsed.data;
 
   if (ratee_id === user.id) {
     return { error: "Ne možeš da oceniš sam/a sebe." };
@@ -64,7 +65,7 @@ export async function submitRating(
   const { error } = existing
     ? await supabase
         .from("ratings")
-        .update({ scores: checked, comment })
+        .update({ scores: checked, comment, is_anonymous })
         .eq("id", existing.id)
         .eq("rater_id", user.id)
     : await supabase.from("ratings").insert({
@@ -72,7 +73,7 @@ export async function submitRating(
         ratee_id,
         scores: checked,
         comment,
-        // is_anonymous: podrazumevano true u bazi; prekidač dolazi u koraku 1.5
+        is_anonymous,
       });
 
   if (error) {

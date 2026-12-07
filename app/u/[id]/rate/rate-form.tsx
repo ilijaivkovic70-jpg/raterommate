@@ -12,11 +12,13 @@ export function RateForm({
   rateeId,
   initialScores,
   initialComment,
+  initialAnonymous,
   isEdit,
 }: {
   rateeId: string;
   initialScores: Scores;
   initialComment: string;
+  initialAnonymous: boolean;
   isEdit: boolean;
 }) {
   const [state, action, pending] = useActionState<RatingState, FormData>(
@@ -24,6 +26,7 @@ export function RateForm({
     {}
   );
   const [scores, setScores] = useState<Scores>(initialScores);
+  const [anonymous, setAnonymous] = useState(initialAnonymous);
 
   return (
     <form action={action} className="flex flex-col gap-4">
@@ -56,6 +59,38 @@ export function RateForm({
           className="w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
         />
       </div>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="text-sm font-medium">Kako se prikazuje tvoja ocena?</legend>
+        {[
+          { value: true, label: "Anonimno", hint: "Niko ne vidi da si ti ocenio/la." },
+          { value: false, label: "Pod mojim imenom", hint: "Na profilu se vidi tvoje ime." },
+        ].map((o) => (
+          <label
+            key={o.label}
+            className="flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border border-input px-3 py-2"
+          >
+            <input
+              type="radio"
+              name="is_anonymous"
+              value={String(o.value)}
+              checked={anonymous === o.value}
+              onChange={() => setAnonymous(o.value)}
+              className="mt-1"
+            />
+            <span className="flex flex-col text-sm">
+              <span className="font-medium">{o.label}</span>
+              <span className="text-muted-foreground">{o.hint}</span>
+            </span>
+          </label>
+        ))}
+        {anonymous && (
+          <p className="text-sm text-muted-foreground">
+            Pažnja: ako u sobi imaš samo jednog cimera, anonimna ocena ga
+            praktično otkriva da si to ti.
+          </p>
+        )}
+      </fieldset>
 
       {state.error && (
         <p role="alert" className="text-sm text-destructive">
