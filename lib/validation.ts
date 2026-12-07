@@ -87,6 +87,13 @@ export const deleteAccountSchema = z.object({
   potvrda: z.literal("OBRIŠI", { message: "Otkucaj tačno OBRIŠI." }),
 });
 
+// Moderacija prijava (korak 1.10).
+export const moderateReportSchema = z.object({
+  report_id: z.coerce.number().int().positive(),
+  rating_id: z.coerce.number().int().positive(),
+  action: z.enum(["remove", "dismiss"]),
+});
+
 // Prijava komentara (korak 1.6). Granice odgovaraju CHECK pravilu u bazi.
 export const reportRatingSchema = z.object({
   rating_id: z.coerce.number().int().positive(),
