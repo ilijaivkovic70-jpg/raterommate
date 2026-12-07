@@ -82,6 +82,11 @@ export const searchSchema = z.object({
 
 export const uuidSchema = z.string().uuid();
 
+// Brisanje naloga (korak 1.9): korisnik mora da otkuca tačno "OBRIŠI".
+export const deleteAccountSchema = z.object({
+  potvrda: z.literal("OBRIŠI", { message: "Otkucaj tačno OBRIŠI." }),
+});
+
 // Prijava komentara (korak 1.6). Granice odgovaraju CHECK pravilu u bazi.
 export const reportRatingSchema = z.object({
   rating_id: z.coerce.number().int().positive(),

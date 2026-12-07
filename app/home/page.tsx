@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { ConsentGate } from "@/components/ConsentGate";
 import { RoomReminder } from "@/components/RoomReminder";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../login/actions";
@@ -14,7 +15,7 @@ async function Welcome() {
   if (!user) redirect("/login");
 
   return (
-    <>
+    <ConsentGate>
       <h1 className="font-heading text-2xl">Dobrodošao/la!</h1>
       <p className="text-muted-foreground">
         Prijavljen/a si. Ovo je zaštićena stranica.
@@ -32,12 +33,18 @@ async function Welcome() {
       >
         Pretraga studenata
       </Link>
+      <Link
+        href="/settings"
+        className="text-primary underline underline-offset-4"
+      >
+        Podešavanja
+      </Link>
       <form action={signOut}>
         <Button type="submit" variant="outline">
           Odjavi me
         </Button>
       </form>
-    </>
+    </ConsentGate>
   );
 }
 
