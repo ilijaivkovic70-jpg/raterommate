@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
@@ -17,6 +18,18 @@ async function Welcome() {
       <p className="text-muted-foreground">
         Prijavljen/a si. Ovo je zaštićena stranica.
       </p>
+      <Link
+        href="/profile/edit"
+        className="text-primary underline underline-offset-4"
+      >
+        Moj profil
+      </Link>
+      <Link
+        href="/search"
+        className="text-primary underline underline-offset-4"
+      >
+        Pretraga studenata
+      </Link>
       <form action={signOut}>
         <Button type="submit" variant="outline">
           Odjavi me

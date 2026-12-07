@@ -50,3 +50,32 @@ export const reportReasonSchema = z
   .trim()
   .min(3, "Razlog mora imati bar 3 znaka.")
   .max(300, "Razlog može imati najviše 300 znakova.");
+
+// Profil (korak 1.1). Prazno polje u formi znači "nije uneto" (null u bazi).
+const emptyToNull = (v: unknown) =>
+  typeof v === "string" && v.trim() === "" ? null : v;
+
+export const profileSchema = z.object({
+  display_name: displayNameSchema,
+  fakultet: z.preprocess(
+    emptyToNull,
+    z.string().trim().max(100, "Fakultet može imati najviše 100 znakova.").nullable()
+  ),
+  dorm_id: z.preprocess(
+    emptyToNull,
+    z.coerce.number().int().positive("Izaberi dom sa liste.").nullable()
+  ),
+  room_number: z.preprocess(emptyToNull, roomNumberSchema.nullable()),
+  bio: z.preprocess(
+    emptyToNull,
+    z.string().trim().max(300, "Opis može imati najviše 300 znakova.").nullable()
+  ),
+});
+
+// Pretraga studenata (korak 1.2). Nevažeći parametri se tretiraju kao prazna pretraga.
+export const searchSchema = z.object({
+  q: z.preprocess(emptyToNull, z.string().trim().max(50).nullable()),
+  dorm: z.preprocess(emptyToNull, z.coerce.number().int().positive().nullable()),
+  room: z.preprocess(emptyToNull, z.string().trim().max(10).nullable()),
+  page: z.coerce.number().int().min(1).max(1000).catch(1),
+});
