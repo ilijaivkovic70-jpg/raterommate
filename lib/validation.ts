@@ -82,6 +82,16 @@ export const searchSchema = z.object({
 
 export const uuidSchema = z.string().uuid();
 
+// Prijava komentara (korak 1.6). Granice odgovaraju CHECK pravilu u bazi.
+export const reportRatingSchema = z.object({
+  rating_id: z.coerce.number().int().positive(),
+  razlog: z
+    .string()
+    .trim()
+    .min(3, "Razlog mora imati bar 3 znaka.")
+    .max(300, "Razlog može imati najviše 300 znakova."),
+});
+
 // Ocena cimera (korak 1.4). Forma šalje score_<kategorija> kao tekst, zato coerce.
 export const submitRatingSchema = z.object({
   ratee_id: z.string().uuid(),

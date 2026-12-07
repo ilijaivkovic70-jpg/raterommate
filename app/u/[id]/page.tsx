@@ -7,6 +7,7 @@ import { StarRating } from "@/components/ui/StarRating";
 import { RATING_CATEGORIES } from "@/lib/rating-categories";
 import { createClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/lib/validation";
+import { ReportButton } from "./report-button";
 
 type Profile = {
   id: string;
@@ -75,6 +76,13 @@ async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
     .order("created_at", { ascending: false })
     .limit(20)
     .returns<PublicRating[]>();
+
+  // RLS: vidiš samo svoje prijave, pa znamo za koje komentare je dugme već iskorišćeno.
+  const { data: myReports } = await supabase
+    .from("reports")
+    .select("rating_id")
+    .eq("reporter_id", user.id);
+  const reportedIds = new Set((myReports ?? []).map((r) => r.rating_id as number));
 
   return (
     <>
@@ -153,6 +161,14 @@ async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
                     {new Date(e.created_at).toLocaleDateString("sr-Latn-RS")}
                   </span>
                   <p>{e.comment}</p>
+                  {e.id !== mine?.id && (
+                    <div>
+                      <ReportButton
+                        ratingId={e.id}
+                        alreadyReported={reportedIds.has(e.id)}
+                      />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
