@@ -81,3 +81,17 @@ export const searchSchema = z.object({
 });
 
 export const uuidSchema = z.string().uuid();
+
+// Ocena cimera (korak 1.4). Forma šalje score_<kategorija> kao tekst, zato coerce.
+export const submitRatingSchema = z.object({
+  ratee_id: z.string().uuid(),
+  scores: z.object({
+    cistoca: z.coerce.number().pipe(ratingValueSchema),
+    higijena: z.coerce.number().pipe(ratingValueSchema),
+    komunikacija: z.coerce.number().pipe(ratingValueSchema),
+    tisina: z.coerce.number().pipe(ratingValueSchema),
+    postovanje: z.coerce.number().pipe(ratingValueSchema),
+    gosti: z.coerce.number().pipe(ratingValueSchema),
+  }),
+  comment: z.preprocess(emptyToNull, commentSchema.nullable()),
+});

@@ -48,6 +48,14 @@ async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
     .maybeSingle<Stats>();
 
   const isMe = user.id === profile.id;
+
+  // RLS dozvoljava da vidiš samo svoje ocene, pa ovo pokazuje da li si već ocenio/la.
+  const { data: mine } = await supabase
+    .from("ratings")
+    .select("id")
+    .eq("rater_id", user.id)
+    .eq("ratee_id", id)
+    .maybeSingle();
   const count = stats?.rating_count ?? 0;
 
   return (
@@ -115,7 +123,7 @@ async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
         </Link>
       ) : (
         <Link href={`/u/${profile.id}/rate`} className={buttonVariants()}>
-          Oceni
+          {mine ? "Izmeni ocenu" : "Oceni"}
         </Link>
       )}
     </>
