@@ -14,11 +14,20 @@ async function Welcome() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("points")
+    .eq("id", user.id)
+    .maybeSingle<{ points: number }>();
+
   return (
     <ConsentGate>
       <h1 className="font-heading text-2xl">Dobrodošao/la!</h1>
       <p className="text-muted-foreground">
         Prijavljen/a si. Ovo je zaštićena stranica.
+      </p>
+      <p className="font-medium text-accent-foreground" aria-label="Tvoji poeni">
+        ⭐ {profile?.points ?? 0} poena
       </p>
       <RoomReminder />
       <Link
