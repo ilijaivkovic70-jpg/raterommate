@@ -32,7 +32,7 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const isProtected = ["/home", "/profile", "/search"].some(
+  const isProtected = ["/home", "/profile", "/search", "/u"].some(
     (p) => path === p || path.startsWith(`${p}/`)
   );
 

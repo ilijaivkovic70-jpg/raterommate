@@ -79,3 +79,5 @@ export const searchSchema = z.object({
   room: z.preprocess(emptyToNull, z.string().trim().max(10).nullable()),
   page: z.coerce.number().int().min(1).max(1000).catch(1),
 });
+
+export const uuidSchema = z.string().uuid();

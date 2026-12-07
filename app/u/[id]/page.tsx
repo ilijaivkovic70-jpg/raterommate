@@ -1,0 +1,144 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StarRating } from "@/components/ui/StarRating";
+import { RATING_CATEGORIES } from "@/lib/rating-categories";
+import { createClient } from "@/lib/supabase/server";
+import { uuidSchema } from "@/lib/validation";
+
+type Profile = {
+  id: string;
+  display_name: string | null;
+  fakultet: string | null;
+  room_number: string | null;
+  bio: string | null;
+  dorms: { naziv: string; grad: string } | null;
+};
+
+type Stats = {
+  rating_count: number;
+  avg_overall: number | null;
+} & Record<`avg_${string}`, number | null>;
+
+async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!uuidSchema.safeParse(id).success) notFound();
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("id, display_name, fakultet, room_number, bio, dorms(naziv, grad)")
+    .eq("id", id)
+    .maybeSingle<Profile>();
+  // Nepopunjen profil se ne prikazuje (isto kao u pretrazi).
+  if (!profile || !profile.display_name) notFound();
+
+  // Prosek računa baza (pogled), ne browser.
+  const { data: stats } = await supabase
+    .from("profile_stats")
+    .select("*")
+    .eq("ratee_id", id)
+    .maybeSingle<Stats>();
+
+  const isMe = user.id === profile.id;
+  const count = stats?.rating_count ?? 0;
+
+  return (
+    <>
+      <div className="flex flex-col gap-1">
+        <h1 className="font-heading text-2xl">{profile.display_name}</h1>
+        <p className="text-muted-foreground">
+          {profile.dorms
+            ? `${profile.dorms.naziv}, ${profile.dorms.grad}`
+            : "Dom nije unet"}
+          {profile.room_number ? ` · soba ${profile.room_number}` : ""}
+        </p>
+        {profile.fakultet && (
+          <p className="text-muted-foreground">{profile.fakultet}</p>
+        )}
+        {profile.bio && <p className="mt-2">{profile.bio}</p>}
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Ocene</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          {count === 0 || !stats ? (
+            <p className="text-muted-foreground">Još nema ocena.</p>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">
+                Na osnovu {count} {count === 1 ? "ocene" : "ocena"} · prosek{" "}
+                {stats.avg_overall}
+              </p>
+              <ul className="flex flex-col gap-2">
+                {RATING_CATEGORIES.map((c) => {
+                  const avg = stats[`avg_${c.key}`];
+                  return (
+                    <li
+                      key={c.key}
+                      className="flex items-center justify-between gap-2"
+                    >
+                      <span>{c.label}</span>
+                      <span className="flex items-center gap-2">
+                        <StarRating
+                          value={Math.round(avg ?? 0)}
+                          label={c.label}
+                        />
+                        <span className="w-8 text-right text-sm">
+                          {avg ?? "—"}
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      {isMe ? (
+        <Link
+          href="/profile/edit"
+          className={buttonVariants({ variant: "outline" })}
+        >
+          Uredi moj profil
+        </Link>
+      ) : (
+        <Link href={`/u/${profile.id}/rate`} className={buttonVariants()}>
+          Oceni
+        </Link>
+      )}
+    </>
+  );
+}
+
+export default function ProfilePage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <main className="flex flex-1 flex-col items-center p-4">
+      <div className="flex w-full max-w-md flex-col gap-4">
+        <Suspense
+          fallback={<p className="text-muted-foreground">Učitavam...</p>}
+        >
+          <PublicProfile params={params} />
+        </Suspense>
+        <Link href="/search" className="text-sm text-primary underline">
+          Nazad na pretragu
+        </Link>
+      </div>
+    </main>
+  );
+}

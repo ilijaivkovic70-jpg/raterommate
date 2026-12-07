@@ -18,6 +18,8 @@ type Result = {
   dorms: { naziv: string; grad: string } | null;
 };
 
+type Stat = { ratee_id: string; avg_overall: number | null; rating_count: number };
+
 // Znakovi % i _ imaju posebno značenje u ilike; tretiramo ih kao obična slova.
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, "\\$&");
 
@@ -57,6 +59,7 @@ async function Search({
   let results: Result[] = [];
   let hasNext = false;
   let limited = false;
+  const statsById = new Map<string, Stat>();
 
   if (searched) {
     if (!rateLimit(`search:${user.id}`, 60, 60 * 1000).ok) {
@@ -81,6 +84,19 @@ async function Search({
       const rows = data ?? [];
       hasNext = rows.length > PAGE_SIZE;
       results = rows.slice(0, PAGE_SIZE);
+
+      // Proseci iz pogleda profile_stats (računa baza).
+      if (results.length > 0) {
+        const { data: stats } = await supabase
+          .from("profile_stats")
+          .select("ratee_id, avg_overall, rating_count")
+          .in(
+            "ratee_id",
+            results.map((r) => r.id)
+          )
+          .returns<Stat[]>();
+        for (const s of stats ?? []) statsById.set(s.ratee_id, s);
+      }
     }
   }
 
@@ -150,16 +166,22 @@ async function Search({
           <li key={r.id}>
             <Card size="sm">
               <CardContent className="flex flex-col gap-1">
-                <p className="font-heading text-base">{r.display_name}</p>
+                <Link
+                  href={`/u/${r.id}`}
+                  className="font-heading text-base text-primary underline underline-offset-4"
+                >
+                  {r.display_name}
+                </Link>
                 <p className="text-muted-foreground">
                   {r.dorms
                     ? `${r.dorms.naziv}, ${r.dorms.grad}`
                     : "Dom nije unet"}
                   {r.room_number ? ` · soba ${r.room_number}` : ""}
                 </p>
-                {/* Prosečna ocena stiže u koraku 1.3 (pogled profile_stats). */}
                 <p className="text-sm text-muted-foreground">
-                  Prosečna ocena: —
+                  {statsById.get(r.id)?.avg_overall
+                    ? `Prosečna ocena: ${statsById.get(r.id)?.avg_overall} (${statsById.get(r.id)?.rating_count})`
+                    : "Još nema ocena"}
                 </p>
               </CardContent>
             </Card>
